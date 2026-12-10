@@ -111,62 +111,36 @@
   ],
   "lessons": [
     {
-      "id": "ICT-401",
-      "stageId": "grade-4",
-      "unit": "Theme 1: Role of ICT",
-      "title": "Lesson 1: The Active Explorer & ICT Tools",
-      "duration": "11:20",
-      "videoType": "sample",
-      "videoUrl": "",
+      "id": "ICT-35503",
+      "stageId": "grade-1",
+      "unit": "df",
+      "title": "vd",
+      "duration": "12:30",
+      "videoType": "local-file",
+      "videoUrl": "2026-11-20 01-04-17.mp4",
       "allowedUsernames": [
         "ahmed_g4",
-        "sara_g5"
-      ],
-      "description": "Explore how scientists use Ground Penetrating Radar, Magnetometers, and GPS in fieldwork.",
-      "createdAt": "2026-12-01"
-    },
-    {
-      "id": "ICT-501",
-      "stageId": "grade-5",
-      "unit": "Theme 1: Networks & Connectivity",
-      "title": "Lesson 1: Computer Networks & the Internet",
-      "duration": "13:40",
-      "videoType": "sample",
-      "videoUrl": "",
-      "allowedUsernames": [
-        "sara_g5"
-      ],
-      "description": "Difference between LAN and the Internet, routers, and how devices communicate.",
-      "createdAt": "2026-12-04"
-    },
-    {
-      "id": "ICT-601",
-      "stageId": "grade-6",
-      "unit": "Theme 2: Web Design",
-      "title": "Lesson 1: Introduction to HTML Pages",
-      "duration": "16:15",
-      "videoType": "sample",
-      "videoUrl": "",
-      "allowedUsernames": [
+        "sara_g5",
         "mariam_g6"
       ],
-      "description": "Hands-on introduction to headings, paragraphs, images, and links in HTML.",
-      "createdAt": "2026-12-06"
+      "description": ".",
+      "createdAt": "2026-12-10"
     },
     {
-      "id": "ICT-701",
-      "stageId": "prep-1",
-      "unit": "Theme 1: Cloud & Data",
-      "title": "Lesson 1: Structuring Data with JSON",
-      "duration": "15:30",
-      "videoType": "sample",
-      "videoUrl": "",
+      "id": "ICT-91128",
+      "stageId": "grade-1",
+      "unit": "try",
+      "title": "try",
+      "duration": "12:30",
+      "videoType": "local-file",
+      "videoUrl": "2026-11-20 00-56-52.mp4",
       "allowedUsernames": [
         "ahmed_g4",
+        "sara_g5",
         "mariam_g6"
       ],
-      "description": "How JSON stores structured data for modern web applications.",
-      "createdAt": "2026-12-08"
+      "description": ".",
+      "createdAt": "2026-12-10"
     }
   ]
 }
