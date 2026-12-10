@@ -1,0 +1,172 @@
+{
+  "admin": {
+    "passcode": "admin2026"
+  },
+  "teacher": {
+    "name": "Ms. Khadija",
+    "subject": "Information & Communication Technology (ICT)",
+    "contact": "Ms. Khadija — ICT Department",
+    "whatsapp": "201000000000",
+    "bio": "Structured ICT video lessons for all grades. Sign in with your username to watch your unlocked lessons."
+  },
+  "stages": [
+    {
+      "id": "grade-1",
+      "name": "Primary 1",
+      "description": "Early digital skills & safe device use",
+      "color": "blue"
+    },
+    {
+      "id": "grade-2",
+      "name": "Primary 2",
+      "description": "Keyboard, mouse & creative drawing",
+      "color": "emerald"
+    },
+    {
+      "id": "grade-3",
+      "name": "Primary 3",
+      "description": "Intro to files, folders & logic",
+      "color": "purple"
+    },
+    {
+      "id": "grade-4",
+      "name": "Primary 4",
+      "description": "Computer basics & Digital Explorer tools",
+      "color": "blue"
+    },
+    {
+      "id": "grade-5",
+      "name": "Primary 5",
+      "description": "Networks, Internet & Digital Safety",
+      "color": "emerald"
+    },
+    {
+      "id": "grade-6",
+      "name": "Primary 6",
+      "description": "AI Basics & HTML Web Design",
+      "color": "purple"
+    },
+    {
+      "id": "prep-1",
+      "name": "Prep 1",
+      "description": "Cloud Computing & JSON Data",
+      "color": "amber"
+    },
+    {
+      "id": "prep-2",
+      "name": "Prep 2",
+      "description": "Web Development & Databases",
+      "color": "blue"
+    },
+    {
+      "id": "prep-3",
+      "name": "Prep 3",
+      "description": "Algorithms & Visual Programming",
+      "color": "emerald"
+    },
+    {
+      "id": "sec-1",
+      "name": "Secondary 1",
+      "description": "Computer Architecture & Web Tech",
+      "color": "purple"
+    },
+    {
+      "id": "sec-2",
+      "name": "Secondary 2",
+      "description": "Dynamic Web Apps & PHP/JS",
+      "color": "amber"
+    },
+    {
+      "id": "sec-3",
+      "name": "Secondary 3",
+      "description": "Software Projects & AI Concepts",
+      "color": "blue"
+    }
+  ],
+  "students": [
+    {
+      "username": "ahmed_g4",
+      "name": "Ahmed Mohamed",
+      "stageId": "grade-4",
+      "subscribed": true
+    },
+    {
+      "username": "sara_g5",
+      "name": "Sara Khaled",
+      "stageId": "grade-5",
+      "subscribed": true
+    },
+    {
+      "username": "omar_g5",
+      "name": "Omar Hassan",
+      "stageId": "grade-5",
+      "subscribed": false
+    },
+    {
+      "username": "mariam_g6",
+      "name": "Mariam Tarek",
+      "stageId": "grade-6",
+      "subscribed": true
+    }
+  ],
+  "lessons": [
+    {
+      "id": "ICT-401",
+      "stageId": "grade-4",
+      "unit": "Theme 1: Role of ICT",
+      "title": "Lesson 1: The Active Explorer & ICT Tools",
+      "duration": "11:20",
+      "videoType": "sample",
+      "videoUrl": "",
+      "allowedUsernames": [
+        "ahmed_g4",
+        "sara_g5"
+      ],
+      "description": "Explore how scientists use Ground Penetrating Radar, Magnetometers, and GPS in fieldwork.",
+      "createdAt": "2026-12-01"
+    },
+    {
+      "id": "ICT-501",
+      "stageId": "grade-5",
+      "unit": "Theme 1: Networks & Connectivity",
+      "title": "Lesson 1: Computer Networks & the Internet",
+      "duration": "13:40",
+      "videoType": "sample",
+      "videoUrl": "",
+      "allowedUsernames": [
+        "sara_g5"
+      ],
+      "description": "Difference between LAN and the Internet, routers, and how devices communicate.",
+      "createdAt": "2026-12-04"
+    },
+    {
+      "id": "ICT-601",
+      "stageId": "grade-6",
+      "unit": "Theme 2: Web Design",
+      "title": "Lesson 1: Introduction to HTML Pages",
+      "duration": "16:15",
+      "videoType": "sample",
+      "videoUrl": "",
+      "allowedUsernames": [
+        "mariam_g6"
+      ],
+      "description": "Hands-on introduction to headings, paragraphs, images, and links in HTML.",
+      "createdAt": "2026-12-06"
+    },
+    {
+      "id": "ICT-701",
+      "stageId": "prep-1",
+      "unit": "Theme 1: Cloud & Data",
+      "title": "Lesson 1: Structuring Data with JSON",
+      "duration": "15:30",
+      "videoType": "sample",
+      "videoUrl": "",
+      "allowedUsernames": [
+        "ahmed_g4",
+        "mariam_g6"
+      ],
+      "description": "How JSON stores structured data for modern web applications.",
+      "createdAt": "2026-12-08"
+    }
+  ]
+}
