@@ -82,12 +82,6 @@
   ],
   "students": [
     {
-      "username": "ahmed_g4",
-      "name": "Ahmed Mohamed",
-      "stageId": "grade-4",
-      "subscribed": true
-    },
-    {
       "username": "sara_g5",
       "name": "Sara Khaled",
       "stageId": "grade-5",
