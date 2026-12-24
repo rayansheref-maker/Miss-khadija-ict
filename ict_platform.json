@@ -106,22 +106,5 @@
       "subscribed": true
     }
   ],
-  "lessons": [
-    {
-      "id": "ICT-701",
-      "stageId": "prep-1",
-      "unit": "Theme 1: Cloud & Data",
-      "title": "Lesson 1: Structuring Data with JSON",
-      "duration": "15:30",
-      "videoType": "sample",
-      "videoUrl": "",
-      "allowedUsernames": [
-        "ahmed_g4",
-        "mariam_g6"
-      ],
-      "description": "How JSON stores structured data for modern web applications.",
-      "createdAt": "2026-12-08",
-      "visibility": "students"
-    }
-  ]
+  "lessons": []
 }
