@@ -83,6 +83,19 @@
   "students": [],
   "lessons": [
     {
+      "id": "ICT-382859",
+      "stageId": "grade-4",
+      "unit": "Upload test",
+      "title": "TEST - delete me",
+      "duration": "12:30",
+      "videoType": "url",
+      "videoUrl": "https://rayansheref-maker.github.io/Miss-khadija-ict/videos/tiny-test-my1lurf0.mp4",
+      "visibility": "hidden",
+      "allowedUsernames": [],
+      "description": "temporary upload test",
+      "createdAt": "2026-12-24"
+    },
+    {
       "id": "ICT-743797",
       "stageId": "prep-3",
       "unit": "Website",
