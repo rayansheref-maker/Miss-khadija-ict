@@ -186,7 +186,7 @@
             <i data-lucide="video" class="w-6 h-6 text-blue-700"></i>
             Upload &amp; Assign New Video Lesson
           </h2>
-          <p class="text-xs sm:text-sm text-slate-500 mt-1">Select a grade, paste the video link, and choose who can watch it. Everything you add is saved to GitHub.</p>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">Select a grade, upload a video file or paste a link, and choose who can watch it. Everything you add is saved to GitHub.</p>
         </div>
 
         <form id="form-upload-lesson" class="space-y-5">
@@ -233,7 +233,13 @@
                 <span id="selected-file-name" class="text-xs text-slate-500 mt-1">Supports MP4, WebM, MOV</span>
                 <input id="upload-video-file" type="file" accept="video/*" class="hidden" />
               </label>
-              <p class="text-[11px] leading-relaxed text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mt-2">A file from this device only plays here, in this browser session. Students will not see it. To publish a real lesson, choose Video URL and paste a YouTube (unlisted) or Google Drive link.</p>
+              <p class="text-[11px] leading-relaxed text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 mt-2">The file is uploaded to your GitHub repo when you press Publish, and the lesson gets its link automatically. Up to 25 MB. A bigger video should go on YouTube as Unlisted and be pasted as a Video URL instead.</p>
+              <div id="upload-progress" class="hidden space-y-1 mt-2">
+                <div class="h-2 rounded-full bg-slate-200 overflow-hidden">
+                  <div id="upload-progress-bar" class="h-full bg-blue-600 transition-all" style="width:0%"></div>
+                </div>
+                <p id="upload-progress-label" class="text-[11px] font-semibold text-slate-600"></p>
+              </div>
             </div>
 
             <div id="source-url-box" class="hidden space-y-1.5">
@@ -267,9 +273,9 @@
           </div>
 
           <div class="flex items-center justify-end gap-3 pt-2">
-            <button type="submit" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-bold shadow-sm transition">
+            <button type="submit" id="btn-publish-lesson" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 disabled:opacity-60 disabled:cursor-not-allowed text-white text-sm font-bold shadow-sm transition">
               <i data-lucide="save" class="w-4 h-4"></i>
-              Publish Lesson
+              <span id="btn-publish-label">Publish Lesson</span>
             </button>
           </div>
         </form>
@@ -1591,6 +1597,118 @@
       });
     }
 
+    const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
+
+    function setUploadProgress(fraction, label) {
+      const box = document.getElementById("upload-progress");
+      const bar = document.getElementById("upload-progress-bar");
+      const text = document.getElementById("upload-progress-label");
+      const btn = document.getElementById("btn-publish-lesson");
+      const btnLabel = document.getElementById("btn-publish-label");
+      if (!box) return;
+      if (fraction === null) {
+        box.classList.add("hidden");
+        bar.style.width = "0%";
+        text.textContent = "";
+        if (btn) btn.disabled = false;
+        if (btnLabel) btnLabel.textContent = "Publish Lesson";
+        return;
+      }
+      box.classList.remove("hidden");
+      bar.style.width = Math.round(Math.max(0, Math.min(1, fraction)) * 100) + "%";
+      text.textContent = label || "";
+      if (btn) btn.disabled = true;
+      if (btnLabel) btnLabel.textContent = "Uploading…";
+    }
+
+    function readFileBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const result = String(reader.result || "");
+          const comma = result.indexOf(",");
+          resolve(comma >= 0 ? result.slice(comma + 1) : result);
+        };
+        reader.onerror = () => reject(new Error("Could not read the file from this device"));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function publicUrlForPath(path) {
+      const host = window.location.hostname || "";
+      if (host.endsWith("github.io")) {
+        const dir = window.location.pathname.replace(/[^/]*$/, "");
+        return new URL(path, window.location.origin + dir).href;
+      }
+      if (!ghConfig.owner || !ghConfig.repo) return path;
+      const isUserSite = ghConfig.repo.toLowerCase() === (ghConfig.owner + ".github.io").toLowerCase();
+      return `https://${ghConfig.owner}.github.io${isUserSite ? "" : "/" + ghConfig.repo}/${path}`;
+    }
+
+    function ghPutFileWithRetry(path, base64, message, onProgress) {
+      return new Promise(async (resolve, reject) => {
+        const branch = ghConfig.branch || "main";
+        const apiUrl = `https://api.github.com/repos/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}/contents/${path}`;
+        const auth = { "Accept": "application/vnd.github+json", "Authorization": `Bearer ${ghConfig.token}` };
+
+        function putOnce(sha) {
+          return new Promise((res, rej) => {
+            const xhr = new XMLHttpRequest();
+            xhr.open("PUT", apiUrl, true);
+            xhr.setRequestHeader("Authorization", "Bearer " + ghConfig.token);
+            xhr.setRequestHeader("Accept", "application/vnd.github+json");
+            xhr.setRequestHeader("Content-Type", "application/json");
+            xhr.upload.onprogress = (e) => { if (e.lengthComputable && onProgress) onProgress(e.loaded / e.total); };
+            xhr.onload = () => {
+              let body = null;
+              try { body = JSON.parse(xhr.responseText); } catch (e) {}
+              res({ status: xhr.status, body: body });
+            };
+            xhr.onerror = () => rej(new Error("Network error while uploading"));
+            const payload = { message: message, content: base64, branch: branch };
+            if (sha) payload.sha = sha;
+            xhr.send(JSON.stringify(payload));
+          });
+        }
+
+        let lastError = "unknown error";
+        for (let attempt = 0; attempt < 3; attempt++) {
+          if (attempt > 0) await new Promise(r => setTimeout(r, 600 * attempt));
+          try {
+            let sha = null;
+            const g = await fetch(apiUrl + "?ref=" + encodeURIComponent(branch) + "&t=" + Date.now(), { headers: auth, cache: "no-store" });
+            if (g.ok) { const j = await g.json(); sha = j.sha || null; }
+            else if (g.status !== 404) throw new Error("GitHub HTTP " + g.status);
+
+            const result = await putOnce(sha);
+            if (result.status === 200 || result.status === 201) return resolve(result.body);
+            lastError = (result.body && result.body.message) || ("GitHub HTTP " + result.status);
+            const retryable = [404, 409, 422].indexOf(result.status) >= 0 || /does not match|sha|conflict/i.test(String(lastError));
+            if (!retryable) break;
+          } catch (err) {
+            lastError = err.message || String(err);
+          }
+        }
+        reject(new Error(lastError));
+      });
+    }
+
+    async function uploadVideoToRepo(file, onProgress) {
+      if (!ghConfig.owner || !ghConfig.repo || !ghConfig.token) {
+        throw new Error("Connect GitHub first (JSON & GitHub tab)");
+      }
+      if (file.size > MAX_UPLOAD_BYTES) {
+        throw new Error("This video is " + (file.size / 1048576).toFixed(1) + " MB. Uploading from the panel stops at 25 MB - put it on YouTube as Unlisted and paste the link as a Video URL.");
+      }
+      const ext = (String(file.name).split(".").pop() || "mp4").toLowerCase().replace(/[^a-z0-9]/g, "") || "mp4";
+      const baseName = String(file.name).replace(/\.[^.]+$/, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "video";
+      const path = "videos/" + baseName + "-" + Date.now().toString(36) + "." + ext;
+      const base64 = await readFileBase64(file);
+      if (onProgress) onProgress(0);
+      await ghPutFileWithRetry(path, base64, "Upload lesson video: " + path, onProgress);
+      return publicUrlForPath(path);
+    }
+
     let signInRole = "student";
     let editingStudentUsername = null;
 
@@ -1823,7 +1941,7 @@
       });
 
       // Upload lesson
-      document.getElementById("form-upload-lesson").addEventListener("submit", (e) => {
+      document.getElementById("form-upload-lesson").addEventListener("submit", async (e) => {
         e.preventDefault();
         const stageId = document.getElementById("upload-stage-id").value;
         const unit = document.getElementById("upload-unit").value.trim();
@@ -1841,12 +1959,26 @@
 
         if (sourceType === "file") {
           if (!pendingUploadFile) {
-            showToast("Select a video file or switch to Video URL", "error");
+            showToast("Choose a video file, or switch to Video URL", "error");
             return;
           }
-          sessionVideoUrls.set(lessonId, URL.createObjectURL(pendingUploadFile));
-          videoType = "local-file";
-          videoUrl = pendingUploadFile.name;
+          if (!ghConfig.token) {
+            showToast("Connect GitHub first (JSON & GitHub tab) so the video can be uploaded", "error");
+            return;
+          }
+          const sizeMb = (pendingUploadFile.size / 1048576).toFixed(1);
+          setUploadProgress(0, "Uploading " + pendingUploadFile.name + " (" + sizeMb + " MB)…");
+          try {
+            videoUrl = await uploadVideoToRepo(pendingUploadFile, (f) => {
+              setUploadProgress(f, "Uploading " + pendingUploadFile.name + " (" + sizeMb + " MB) - " + Math.round(f * 100) + "%");
+            });
+            videoType = "url";
+            setUploadProgress(1, "Video uploaded. Saving the lesson…");
+          } catch (err) {
+            setUploadProgress(null);
+            showToast("Video upload failed: " + err.message, "error");
+            return;
+          }
         } else {
           if (!urlInput) {
             showToast("Enter a video link first", "error");
@@ -1877,15 +2009,16 @@
         document.getElementById("source-url-box").classList.add("hidden");
         document.getElementById("upload-students-box").classList.add("hidden");
         document.getElementById("upload-visibility-hint").textContent = UPLOAD_VISIBILITY_HINTS.public;
+        setUploadProgress(null);
 
         saveData();
         activeStageFilter = stageId;
         renderAll();
         switchTab("lessons");
-        if (visibility === "link") {
-          showToast("Video saved as link only - use the Link button to copy its private link");
-        } else if (sourceType === "file") {
-          showToast("Lesson added for this browser session only - use a link to publish it");
+        if (sourceType === "file") {
+          showToast("Video uploaded to the site and lesson published");
+        } else if (visibility === "link") {
+          showToast("Video saved as link only - use Copy link on the card");
         } else {
           showToast("Video lesson published");
         }
