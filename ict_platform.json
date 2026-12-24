@@ -1,7 +1,4 @@
 {
-  "admin": {
-    "passcode": "admin2026"
-  },
   "teacher": {
     "name": "Ms. Khadija",
     "subject": "Information & Communication Technology (ICT)",
@@ -123,7 +120,8 @@
         "mariam_g6"
       ],
       "description": "How JSON stores structured data for modern web applications.",
-      "createdAt": "2026-12-08"
+      "createdAt": "2026-12-08",
+      "visibility": "students"
     }
   ]
 }

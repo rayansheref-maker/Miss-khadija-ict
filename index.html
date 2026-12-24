@@ -141,6 +141,15 @@
         </div>
       </div>
 
+      <!-- Admin sync warning -->
+      <div id="admin-sync-warning" class="admin-only hidden rounded-xl p-3.5 border border-amber-300 bg-amber-50 text-amber-900 flex flex-wrap items-center justify-between gap-2">
+        <p class="text-xs font-semibold flex items-center gap-2">
+          <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0"></i>
+          <span>Not connected to GitHub. Changes you make stay on this device and students will not see them.</span>
+        </p>
+        <button type="button" id="btn-open-gh-tab" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold">Connect GitHub</button>
+      </div>
+
       <!-- Slim Search & Grade Bar (Uncluttered Mobile Layout) -->
       <div class="space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -177,7 +186,7 @@
             <i data-lucide="video" class="w-6 h-6 text-blue-700"></i>
             Upload &amp; Assign New Video Lesson
           </h2>
-          <p class="text-xs sm:text-sm text-slate-500 mt-1">Select a grade, upload a video file or paste a URL, and choose which subscribed students can watch this lesson.</p>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">Select a grade, paste the video link, and choose who can watch it. Everything you add is saved to GitHub.</p>
         </div>
 
         <form id="form-upload-lesson" class="space-y-5">
@@ -224,6 +233,7 @@
                 <span id="selected-file-name" class="text-xs text-slate-500 mt-1">Supports MP4, WebM, MOV</span>
                 <input id="upload-video-file" type="file" accept="video/*" class="hidden" />
               </label>
+              <p class="text-[11px] leading-relaxed text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mt-2">A file from this device only plays here, in this browser session. Students will not see it. To publish a real lesson, choose Video URL and paste a YouTube (unlisted) or Google Drive link.</p>
             </div>
 
             <div id="source-url-box" class="hidden space-y-1.5">
@@ -232,13 +242,23 @@
             </div>
           </div>
 
-          <!-- Select Allowed Students -->
+          <!-- Who can watch -->
           <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
-            <div class="flex items-center justify-between">
-              <label class="block text-xs font-bold text-slate-800">Who Can Watch This Video? (Select Students)</label>
-              <button type="button" id="btn-select-all-upload-students" class="text-xs font-bold text-blue-700 hover:underline">Select All Subscribed</button>
+            <label class="block text-xs font-bold text-slate-800">Who can watch this video?</label>
+            <select id="upload-visibility" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-blue-600 focus:outline-none">
+              <option value="public">Everyone - visible on the lessons page</option>
+              <option value="link">Link only - hidden from the list, opens with a private link</option>
+              <option value="hidden">Hidden - only you, in Admin Mode</option>
+              <option value="students">Subscribed students only</option>
+            </select>
+            <p id="upload-visibility-hint" class="text-xs text-slate-500">Appears for every visitor and plays without a username.</p>
+            <div id="upload-students-box" class="hidden space-y-2.5 pt-2 border-t border-slate-200">
+              <div class="flex items-center justify-between">
+                <label class="block text-xs font-bold text-slate-800">Extra students (subscribers of the chosen grade are included automatically)</label>
+                <button type="button" id="btn-select-all-upload-students" class="text-xs font-bold text-blue-700 hover:underline shrink-0">Select All</button>
+              </div>
+              <div id="upload-students-checklist" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
             </div>
-            <div id="upload-students-checklist" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
           </div>
 
           <div>
@@ -411,6 +431,24 @@
         </form>
       </div>
 
+      <!-- Admin Passcode Card -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+            <i data-lucide="key-round" class="w-5 h-5 text-amber-600"></i>
+            Admin Passcode
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">The code you type to open Admin Mode on this device. It is stored only in this browser, never in the public JSON file.</p>
+        </div>
+        <form id="form-admin-pass" class="flex flex-col sm:flex-row gap-2 sm:items-end">
+          <div class="flex-1">
+            <label class="block text-xs font-bold text-slate-700 mb-1">New passcode (at least 4 characters)</label>
+            <input id="admin-new-pass" type="password" autocomplete="new-password" placeholder="New passcode" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none" />
+          </div>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold">Save passcode</button>
+        </form>
+      </div>
+
       <!-- JSON Editor Card -->
       <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
@@ -490,7 +528,7 @@
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
-      <p class="text-xs text-slate-500">Enter the Admin access code to upload videos, manage student access, and sync JSON to GitHub. (Default code: <code class="bg-slate-100 px-1.5 py-0.5 rounded font-bold text-slate-800">admin2026</code>)</p>
+      <p class="text-xs text-slate-500">Enter the admin passcode to add or delete videos, choose who can watch each one, and save your changes to GitHub. Only the teacher has this code.</p>
       <form id="form-admin-login" class="space-y-4">
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Admin Access Code</label>
@@ -541,10 +579,47 @@
         </button>
       </div>
       <p id="access-modal-lesson-title" class="text-xs font-bold text-blue-700"></p>
-      <div id="access-modal-checklist" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
+      <div class="space-y-1.5">
+        <label class="block text-xs font-bold text-slate-800">Who can watch this video?</label>
+        <select id="access-modal-visibility" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-blue-600 focus:outline-none">
+          <option value="public">Everyone - visible on the lessons page</option>
+          <option value="link">Link only - hidden from the list, opens with a private link</option>
+          <option value="hidden">Hidden - only you, in Admin Mode</option>
+          <option value="students">Subscribed students only</option>
+        </select>
+      </div>
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between">
+          <label class="block text-xs font-bold text-slate-800">Private link</label>
+          <button type="button" id="btn-copy-lesson-link" class="text-xs font-bold text-blue-700 hover:underline">Copy link</button>
+        </div>
+        <input id="access-modal-link" type="text" readonly class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-[11px] font-mono text-slate-600" />
+        <p class="text-[11px] text-slate-500">Use this link for "Link only" videos, or to send one lesson straight to a student.</p>
+      </div>
+      <div id="access-modal-students-box" class="hidden space-y-2">
+        <label class="block text-xs font-bold text-slate-800">Extra students (subscribers of the grade are included automatically)</label>
+        <div id="access-modal-checklist" class="space-y-2 max-h-52 overflow-y-auto pr-1"></div>
+      </div>
       <div class="flex items-center justify-end gap-2 pt-2">
         <button type="button" data-close-modal="modal-video-access" class="px-4 py-2 rounded-lg bg-slate-100 text-slate-700 text-sm font-semibold">Cancel</button>
-        <button type="button" id="btn-save-video-access" class="px-5 py-2 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-sm font-bold">Save Permissions</button>
+        <button type="button" id="btn-save-video-access" class="px-5 py-2 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-sm font-bold">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Confirm Action -->
+  <div id="modal-confirm" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+      <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center">
+        <i data-lucide="trash-2" class="w-6 h-6"></i>
+      </div>
+      <div class="space-y-1">
+        <h3 id="confirm-title" class="text-base font-extrabold text-slate-900">Delete this video?</h3>
+        <p id="confirm-message" class="text-sm text-slate-600 leading-relaxed">This removes the lesson from the site and from GitHub. It cannot be undone.</p>
+      </div>
+      <div class="flex items-center justify-end gap-2">
+        <button type="button" data-close-modal="modal-confirm" class="px-4 py-2 rounded-lg bg-slate-100 text-slate-700 text-sm font-semibold">Cancel</button>
+        <button type="button" id="btn-confirm-action" class="px-5 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold">Delete</button>
       </div>
     </div>
   </div>
@@ -667,6 +742,7 @@
 
     const STORAGE_KEY = "khadija_ict_platform_v3";
     const GH_STORAGE_KEY = "khadija_ict_gh_config_v1";
+    const ADMIN_PASS_KEY = "khadija_ict_admin_pass_v1";
 
     let platformData = loadData();
     let ghConfig = loadGhConfig();
@@ -675,6 +751,7 @@
     let isAdmin = false;
     let editingAccessLessonId = null;
     let pendingUploadFile = null;
+    let pendingConfirmAction = null;
     const sessionVideoUrls = new Map();
 
     function loadData() {
@@ -683,11 +760,82 @@
         if (saved) {
           const parsed = JSON.parse(saved);
           if (parsed && Array.isArray(parsed.stages) && Array.isArray(parsed.lessons) && Array.isArray(parsed.students)) {
-            return parsed;
+            return normalizeData(parsed);
           }
         }
       } catch (e) {}
-      return JSON.parse(JSON.stringify(DEFAULT_PLATFORM_DATA));
+      return normalizeData(JSON.parse(JSON.stringify(DEFAULT_PLATFORM_DATA)));
+    }
+
+    function readStoredPasscode() {
+      try { return localStorage.getItem(ADMIN_PASS_KEY) || ""; } catch (e) { return ""; }
+    }
+
+    function getAdminPasscode() {
+      const stored = readStoredPasscode();
+      if (stored) return stored;
+      const legacy = platformData && platformData.admin && platformData.admin.passcode;
+      return legacy || "admin2026";
+    }
+
+    function setAdminPasscode(code) {
+      try { localStorage.setItem(ADMIN_PASS_KEY, String(code)); } catch (e) {}
+    }
+
+    function lessonVisibility(lesson) {
+      const v = lesson && lesson.visibility;
+      if (v === "public" || v === "link" || v === "hidden" || v === "students") return v;
+      const hasList = Array.isArray(lesson && lesson.allowedUsernames) && lesson.allowedUsernames.length > 0;
+      return hasList ? "students" : "public";
+    }
+
+    function isLessonListed(lesson) {
+      const v = lessonVisibility(lesson);
+      return v === "public" || v === "students";
+    }
+
+    function lessonsForViewer() {
+      const all = platformData.lessons || [];
+      return isAdmin ? all : all.filter(isLessonListed);
+    }
+
+    function lessonShareLink(lessonId) {
+      const base = window.location.origin + window.location.pathname;
+      return base + "?v=" + encodeURIComponent(lessonId);
+    }
+
+    function normalizeData(data) {
+      if (!data || typeof data !== "object") return data;
+      if (data.admin) {
+        const legacyPass = data.admin.passcode;
+        if (legacyPass && !readStoredPasscode()) setAdminPasscode(legacyPass);
+        delete data.admin;
+      }
+      (data.lessons || []).forEach(function (l) {
+        if (l && typeof l === "object") l.visibility = lessonVisibility(l);
+      });
+      return data;
+    }
+
+    function setSyncState(state) {
+      const pill = document.getElementById("github-sync-pill");
+      if (!pill) return;
+      const connected = Boolean(ghConfig.owner && ghConfig.repo && ghConfig.token);
+      if (!connected) { pill.classList.add("hidden"); return; }
+      pill.classList.remove("hidden");
+      if (state === "saving") {
+        pill.textContent = "Saving to GitHub...";
+        pill.className = "px-2.5 py-1 rounded-lg bg-amber-100 border border-amber-200 text-xs font-semibold text-amber-800";
+      } else if (state === "saved") {
+        pill.textContent = "Saved to GitHub";
+        pill.className = "px-2.5 py-1 rounded-lg bg-emerald-100 border border-emerald-200 text-xs font-semibold text-emerald-800";
+      } else if (state === "error") {
+        pill.textContent = "GitHub save failed";
+        pill.className = "px-2.5 py-1 rounded-lg bg-rose-100 border border-rose-200 text-xs font-semibold text-rose-800";
+      } else {
+        pill.textContent = "GitHub Connected";
+        pill.className = "px-2.5 py-1 rounded-lg bg-white/80 border border-slate-200 text-xs font-semibold text-slate-700";
+      }
     }
 
     function parseRepoInput(input) {
@@ -742,6 +890,7 @@
     }
 
     function saveData(triggerAutoSync = true) {
+      platformData = normalizeData(platformData);
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(platformData));
       } catch (e) {}
@@ -794,45 +943,62 @@
     }
 
     async function pushToGitHub(silent = false) {
-      if (!ghConfig.owner || !ghConfig.repo || !ghConfig.path || !ghConfig.token) {
-        if (!silent) showToast("GitHub Owner, Repo, Path, and Token are required to push", "error");
-        return;
+      if (!ghConfig.owner || !ghConfig.repo || !ghConfig.path) {
+        if (!silent) showToast("Connect your GitHub repo first (JSON & GitHub tab)", "error");
+        setSyncState("error");
+        return false;
       }
+      if (!ghConfig.token) {
+        if (!silent) showToast("Paste your GitHub token first (JSON & GitHub tab)", "error");
+        setSyncState("error");
+        return false;
+      }
+
       const apiUrl = `https://api.github.com/repos/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}/contents/${ghConfig.path}`;
       const headers = {
         "Accept": "application/vnd.github+json",
         "Authorization": `Bearer ${ghConfig.token}`,
         "Content-Type": "application/json"
       };
+      const payload = utf8ToBase64(JSON.stringify(platformData, null, 2));
+      setSyncState("saving");
 
-      try {
-        let sha = undefined;
-        const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(ghConfig.branch || "main")}`, { headers });
-        if (getRes.ok) {
-          const existing = await getRes.json();
-          sha = existing.sha;
-        }
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          let sha = undefined;
+          const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(ghConfig.branch || "main")}`, { headers });
+          if (getRes.ok) {
+            const existing = await getRes.json();
+            sha = existing.sha;
+          } else if (getRes.status !== 404) {
+            throw new Error(`GitHub HTTP ${getRes.status}`);
+          }
 
-        const body = {
-          message: "Update ICT platform JSON from Ms. Khadija Admin Mode",
-          content: utf8ToBase64(JSON.stringify(platformData, null, 2)),
-          branch: ghConfig.branch || "main"
-        };
-        if (sha) body.sha = sha;
+          const body = {
+            message: "Update ICT platform from Admin Mode",
+            content: payload,
+            branch: ghConfig.branch || "main"
+          };
+          if (sha) body.sha = sha;
 
-        const putRes = await fetch(apiUrl, {
-          method: "PUT",
-          headers,
-          body: JSON.stringify(body)
-        });
-        if (!putRes.ok) {
+          const putRes = await fetch(apiUrl, { method: "PUT", headers, body: JSON.stringify(body) });
+          if (putRes.ok) {
+            setSyncState("saved");
+            if (!silent) showToast("Saved to GitHub. The live site updates in about a minute.");
+            return true;
+          }
           const errJson = await putRes.json().catch(() => ({}));
+          if ((putRes.status === 409 || putRes.status === 422) && attempt === 0) continue;
           throw new Error(errJson.message || `GitHub HTTP ${putRes.status}`);
+        } catch (err) {
+          if (attempt === 1) {
+            setSyncState("error");
+            showToast("GitHub save failed: " + err.message, "error");
+            return false;
+          }
         }
-        showToast("JSON pushed to GitHub successfully!");
-      } catch (err) {
-        showToast("GitHub Push failed: " + err.message, "error");
       }
+      return false;
     }
 
     function showToast(message, type = "success") {
@@ -882,33 +1048,41 @@
 
     function canUserWatchLesson(lesson) {
       if (isAdmin) return { allowed: true, reason: "admin" };
+      const visibility = lessonVisibility(lesson);
+      if (visibility === "public") return { allowed: true, reason: "public" };
+      if (visibility === "link") return { allowed: true, reason: "link" };
+      if (visibility === "hidden") {
+        return {
+          allowed: false,
+          reason: "This video is not available on the public site. Please contact " + (platformData.teacher?.name || "the teacher") + " if you think this is a mistake."
+        };
+      }
       if (!currentUsername) {
         return {
           allowed: false,
-          reason: "Please sign in with your student username first, or contact Ms. Khadija if you do not have an account."
+          reason: "Please sign in with your student username first, or contact " + (platformData.teacher?.name || "the teacher") + " if you do not have an account."
         };
       }
       const student = getCurrentStudent();
       if (!student) {
         return {
           allowed: false,
-          reason: `The username "${currentUsername}" is not registered. Please contact ${platformData.teacher?.name || "Ms. Khadija"} to activate your account.`
+          reason: `The username "${currentUsername}" is not registered. Please contact ${platformData.teacher?.name || "the teacher"} to activate your account.`
         };
       }
       if (!student.subscribed) {
         return {
           allowed: false,
-          reason: `Your subscription is currently inactive (${student.username}). Please renew your subscription or contact ${platformData.teacher?.name || "Ms. Khadija"} to restore access.`
+          reason: `Your subscription is currently inactive (${student.username}). Please renew your subscription or contact ${platformData.teacher?.name || "the teacher"} to restore access.`
         };
       }
       const allowedList = Array.isArray(lesson.allowedUsernames) ? lesson.allowedUsernames : [];
-      if (!allowedList.includes(student.username)) {
-        return {
-          allowed: false,
-          reason: `You have not been granted access to this lesson yet (${student.username}). Please renew your subscription or contact ${platformData.teacher?.name || "Ms. Khadija"}.`
-        };
-      }
-      return { allowed: true, reason: "subscribed" };
+      if (allowedList.includes(student.username)) return { allowed: true, reason: "student" };
+      if (student.stageId && student.stageId === lesson.stageId) return { allowed: true, reason: "grade" };
+      return {
+        allowed: false,
+        reason: `This lesson is not open to your grade yet (${student.username}). Please contact ${platformData.teacher?.name || "the teacher"} if you need access.`
+      };
     }
 
     function syncJsonEditor() {
@@ -930,7 +1104,7 @@
       if (connected) {
         badge.className = "px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800";
         badge.textContent = `Connected: ${ghConfig.owner}/${ghConfig.repo}`;
-        pill.classList.remove("hidden");
+        setSyncState("idle");
       } else {
         badge.className = "px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600";
         badge.textContent = "Not Connected";
@@ -958,6 +1132,12 @@
       document.querySelectorAll(".admin-only").forEach(el => {
         el.classList.toggle("hidden", !isAdmin);
       });
+      const warn = document.getElementById("admin-sync-warning");
+      if (warn) {
+        const connected = Boolean(ghConfig.owner && ghConfig.repo && ghConfig.token);
+        warn.classList.toggle("hidden", !isAdmin || connected);
+        if (isAdmin && connected) warn.classList.add("hidden");
+      }
       const adminBtn = document.getElementById("btn-admin-toggle");
       const adminLabel = document.getElementById("admin-btn-label");
       if (isAdmin) {
@@ -1044,7 +1224,7 @@
     }
 
     function renderStats() {
-      const lessons = platformData.lessons || [];
+      const lessons = lessonsForViewer();
       const stages = platformData.stages || [];
       const unlockedCount = lessons.filter(l => canUserWatchLesson(l).allowed).length;
 
@@ -1058,7 +1238,7 @@
     function renderStagePills() {
       const container = document.getElementById("stages-filter-pills");
       const stages = platformData.stages || [];
-      const lessons = platformData.lessons || [];
+      const lessons = lessonsForViewer();
 
       const allCls = activeStageFilter === "all" ? "stage-active" : "bg-slate-100 text-slate-700 hover:bg-slate-200";
       let html = `<button type="button" data-stage-filter="all" class="shrink-0 whitespace-nowrap px-3.5 py-2 sm:py-1.5 rounded-xl text-xs font-bold transition ${allCls}">All Grades (${lessons.length})</button>`;
@@ -1094,12 +1274,36 @@
       `).join("");
     }
 
+    function visibilityMeta(lesson) {
+      const v = lessonVisibility(lesson);
+      if (v === "public") return { label: "Everyone", cls: "bg-emerald-100 text-emerald-800" };
+      if (v === "link") return { label: "Link only", cls: "bg-amber-100 text-amber-900" };
+      if (v === "hidden") return { label: "Hidden", cls: "bg-slate-700 text-white" };
+      return { label: "Students", cls: "bg-blue-100 text-blue-800" };
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast("Link copied")).catch(() => showToast("Copy failed - select the link manually", "error"));
+      } else {
+        showToast("Copy failed - select the link manually", "error");
+      }
+    }
+
+    function requestConfirm(title, message, action) {
+      pendingConfirmAction = action;
+      document.getElementById("confirm-title").textContent = title;
+      document.getElementById("confirm-message").textContent = message;
+      openModal("modal-confirm");
+      if (window.lucide) window.lucide.createIcons();
+    }
+
     function renderLessonsGrid() {
       const grid = document.getElementById("lessons-grid");
       const empty = document.getElementById("lessons-empty");
       const query = (document.getElementById("lesson-search").value || "").trim().toLowerCase();
 
-      const filtered = (platformData.lessons || []).filter(l => {
+      const filtered = lessonsForViewer().filter(l => {
         const matchStage = activeStageFilter === "all" || l.stageId === activeStageFilter;
         const matchQuery = !query ||
           (l.title || "").toLowerCase().includes(query) ||
@@ -1120,6 +1324,7 @@
         const badgeCls = getStageBadgeClasses(getStageColor(lesson.stageId));
         const access = canUserWatchLesson(lesson);
         const allowedCount = (lesson.allowedUsernames || []).length;
+        const vis = visibilityMeta(lesson);
 
         return `
           <article class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col justify-between hover:shadow-md transition">
@@ -1129,9 +1334,10 @@
                   <span class="w-14 h-14 rounded-full ${access.allowed ? "bg-blue-600/90 group-hover:bg-blue-500" : "bg-rose-600/90 group-hover:bg-rose-500"} group-hover:scale-105 flex items-center justify-center shadow-lg transition">
                     <i data-lucide="${access.allowed ? "play" : "lock"}" class="w-6 h-6"></i>
                   </span>
-                  <span class="text-xs font-semibold text-slate-200">${access.allowed ? "Watch Lesson" : "Locked — Subscription Required"}</span>
+                  <span class="text-xs font-semibold text-slate-200">${access.allowed ? "Watch Lesson" : "Locked"}</span>
                 </button>
                 <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-xs font-bold ${badgeCls}">${escapeHtml(stageName)}</span>
+                ${isAdmin ? `<span class="absolute top-3 right-3 px-2.5 py-1 rounded-full text-xs font-bold ${vis.cls}">${vis.label}</span>` : ""}
                 <span class="absolute bottom-3 right-3 px-2 py-0.5 rounded bg-black/60 text-white text-xs font-mono">${escapeHtml(lesson.duration || "10:00")}</span>
               </div>
 
@@ -1149,7 +1355,8 @@
               </button>
               ${isAdmin ? `
                 <div class="flex items-center gap-2.5">
-                  <button type="button" data-manage-access="${escapeHtml(lesson.id)}" class="text-xs font-bold text-slate-700 hover:text-blue-700">Access (${allowedCount})</button>
+                  <button type="button" data-manage-access="${escapeHtml(lesson.id)}" class="text-xs font-bold text-slate-700 hover:text-blue-700">Who sees it${lessonVisibility(lesson) === "students" ? ` (${allowedCount})` : ""}</button>
+                  <button type="button" data-copy-lesson-link="${escapeHtml(lesson.id)}" class="text-xs font-semibold text-slate-500 hover:text-blue-700">Copy link</button>
                   <button type="button" data-delete-lesson="${escapeHtml(lesson.id)}" class="text-xs font-semibold text-rose-600 hover:underline">Delete</button>
                 </div>
               ` : `
@@ -1214,7 +1421,10 @@
     function extractYouTubeEmbedUrl(url) {
       if (!url) return null;
       const ytMatch = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([A-Za-z0-9_-]{11})/);
-      return ytMatch ? `https://www.youtube.com/embed/${ytMatch[1]}` : null;
+      if (ytMatch) return `https://www.youtube.com/embed/${ytMatch[1]}`;
+      const driveMatch = url.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?id=)([A-Za-z0-9_-]{10,})/);
+      if (driveMatch) return `https://drive.google.com/file/d/${driveMatch[1]}/preview`;
+      return null;
     }
 
     function handlePlayLesson(lessonId) {
@@ -1280,7 +1490,13 @@
         </label>
       `).join("");
 
+      const visSel = document.getElementById("access-modal-visibility");
+      visSel.value = lessonVisibility(lesson);
+      document.getElementById("access-modal-students-box").classList.toggle("hidden", visSel.value !== "students");
+      document.getElementById("access-modal-link").value = lessonShareLink(lesson.id);
+
       openModal("modal-video-access");
+      if (window.lucide) window.lucide.createIcons();
     }
 
     function openModal(id) {
@@ -1365,18 +1581,22 @@
         }
       });
 
-      document.getElementById("form-admin-login").addEventListener("submit", (e) => {
+      document.getElementById("form-admin-login").addEventListener("submit", async (e) => {
         e.preventDefault();
         const code = document.getElementById("input-admin-code").value.trim();
-        const expected = platformData.admin?.passcode || "admin2026";
-        if (code !== expected) {
-          showToast("Invalid Admin access code", "error");
+        if (code !== getAdminPasscode()) {
+          showToast("Wrong passcode", "error");
           return;
         }
         isAdmin = true;
         closeModal("modal-admin-login");
+        document.getElementById("input-admin-code").value = "";
         renderAll();
-        showToast("Admin Mode unlocked");
+        if (ghConfig.owner && ghConfig.repo && ghConfig.path) {
+          await pullFromGitHub(true);
+        }
+        renderAll();
+        showToast(ghConfig.token ? "Admin Mode unlocked" : "Admin Mode unlocked - connect GitHub to publish changes");
       });
 
       // Video source toggle
@@ -1412,15 +1632,16 @@
         const description = document.getElementById("upload-description").value.trim();
         const sourceType = document.querySelector('input[name="videoSourceType"]:checked').value;
         const urlInput = document.getElementById("upload-video-url").value.trim();
+        const visibility = document.getElementById("upload-visibility").value;
         const allowedUsernames = [...document.querySelectorAll(".upload-student-cb:checked")].map(cb => cb.value);
 
-        const lessonId = "ICT-" + Date.now().toString().slice(-5);
+        const lessonId = "ICT-" + Date.now().toString().slice(-6);
         let videoType = "sample";
         let videoUrl = "";
 
         if (sourceType === "file") {
           if (!pendingUploadFile) {
-            showToast("Please select a video file or switch to Video URL", "error");
+            showToast("Select a video file or switch to Video URL", "error");
             return;
           }
           sessionVideoUrls.set(lessonId, URL.createObjectURL(pendingUploadFile));
@@ -1428,7 +1649,7 @@
           videoUrl = pendingUploadFile.name;
         } else {
           if (!urlInput) {
-            showToast("Please enter a valid video URL", "error");
+            showToast("Enter a video link first", "error");
             return;
           }
           videoType = "url";
@@ -1443,6 +1664,7 @@
           duration,
           videoType,
           videoUrl,
+          visibility,
           allowedUsernames,
           description,
           createdAt: new Date().toISOString().slice(0, 10)
@@ -1453,12 +1675,20 @@
         e.target.reset();
         document.getElementById("source-file-box").classList.remove("hidden");
         document.getElementById("source-url-box").classList.add("hidden");
+        document.getElementById("upload-students-box").classList.add("hidden");
+        document.getElementById("upload-visibility-hint").textContent = UPLOAD_VISIBILITY_HINTS.public;
 
         saveData();
         activeStageFilter = stageId;
         renderAll();
         switchTab("lessons");
-        showToast("Video lesson published!");
+        if (visibility === "link") {
+          showToast("Video saved as link only - use the Link button to copy its private link");
+        } else if (sourceType === "file") {
+          showToast("Lesson added for this browser session only - use a link to publish it");
+        } else {
+          showToast("Video lesson published");
+        }
       });
 
       // Save per-video access permissions
@@ -1466,11 +1696,12 @@
         if (!editingAccessLessonId) return;
         const lesson = (platformData.lessons || []).find(l => l.id === editingAccessLessonId);
         if (!lesson) return;
+        lesson.visibility = document.getElementById("access-modal-visibility").value;
         lesson.allowedUsernames = [...document.querySelectorAll(".access-modal-cb:checked")].map(cb => cb.value);
         saveData();
         closeModal("modal-video-access");
         renderAll();
-        showToast("Video access permissions updated");
+        showToast("Who can watch this video is updated");
       });
 
       // Save WhatsApp Settings
@@ -1578,6 +1809,53 @@
         pushToGitHub(false);
       });
 
+      // Upload visibility helper
+      const UPLOAD_VISIBILITY_HINTS = {
+        public: "Appears for every visitor and plays without a username.",
+        link: "Not on the lessons page. Only people you send the private link to can open it.",
+        hidden: "Only you see this, in Admin Mode. Students cannot open it at all.",
+        students: "Shown on the lessons page but locked until a subscribed student signs in."
+      };
+
+      function refreshUploadVisibility() {
+        const v = document.getElementById("upload-visibility").value;
+        document.getElementById("upload-visibility-hint").textContent = UPLOAD_VISIBILITY_HINTS[v] || "";
+        document.getElementById("upload-students-box").classList.toggle("hidden", v !== "students");
+      }
+
+      document.getElementById("upload-visibility").addEventListener("change", refreshUploadVisibility);
+      refreshUploadVisibility();
+
+      document.getElementById("access-modal-visibility").addEventListener("change", (e) => {
+        document.getElementById("access-modal-students-box").classList.toggle("hidden", e.target.value !== "students");
+      });
+
+      document.getElementById("btn-copy-lesson-link").addEventListener("click", () => {
+        const val = document.getElementById("access-modal-link").value;
+        if (val) copyText(val);
+      });
+
+      document.getElementById("btn-open-gh-tab").addEventListener("click", () => switchTab("json"));
+
+      document.getElementById("btn-confirm-action").addEventListener("click", () => {
+        const action = pendingConfirmAction;
+        pendingConfirmAction = null;
+        closeModal("modal-confirm");
+        if (typeof action === "function") action();
+      });
+
+      document.getElementById("form-admin-pass").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const val = document.getElementById("admin-new-pass").value.trim();
+        if (val.length < 4) {
+          showToast("Use at least 4 characters", "error");
+          return;
+        }
+        setAdminPasscode(val);
+        document.getElementById("admin-new-pass").value = "";
+        showToast("Passcode saved on this device");
+      });
+
       // Delegated clicks
       document.body.addEventListener("click", (e) => {
         const filterBtn = e.target.closest("[data-stage-filter]");
@@ -1602,14 +1880,27 @@
           return;
         }
 
+        const copyLink = e.target.closest("[data-copy-lesson-link]");
+        if (copyLink) {
+          copyText(lessonShareLink(copyLink.dataset.copyLessonLink));
+          return;
+        }
+
         const delLesson = e.target.closest("[data-delete-lesson]");
         if (delLesson) {
           const id = delLesson.dataset.deleteLesson;
-          platformData.lessons = platformData.lessons.filter(l => l.id !== id);
-          sessionVideoUrls.delete(id);
-          saveData();
-          renderAll();
-          showToast("Lesson deleted");
+          const lesson = (platformData.lessons || []).find(l => l.id === id);
+          requestConfirm(
+            "Delete this video?",
+            "\"" + (lesson ? lesson.title : "This lesson") + "\" will be removed from the site and from GitHub. This cannot be undone.",
+            () => {
+              platformData.lessons = platformData.lessons.filter(l => l.id !== id);
+              sessionVideoUrls.delete(id);
+              saveData();
+              renderAll();
+              showToast("Video deleted");
+            }
+          );
           return;
         }
 
@@ -1735,12 +2026,25 @@
       }
     }
 
-    window.addEventListener("DOMContentLoaded", () => {
+    function openDeepLinkIfAny() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const id = params.get("v") || params.get("lesson") || "";
+        if (!id) return;
+        const lesson = (platformData.lessons || []).find(l => l.id === id);
+        if (!lesson) return;
+        handlePlayLesson(id);
+      } catch (e) {}
+    }
+
+    window.addEventListener("DOMContentLoaded", async () => {
       bindEvents();
       renderAll();
       if (ghConfig.owner && ghConfig.repo && ghConfig.path) {
-        pullFromGitHub(true);
+        await pullFromGitHub(true);
+        renderAll();
       }
+      openDeepLinkIfAny();
     });
   </script>
 </body>
