@@ -923,7 +923,7 @@
         return false;
       }
       const url = `https://api.github.com/repos/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}/contents/${encodeURIComponent(ghConfig.path)}?ref=${encodeURIComponent(ghConfig.branch || "main")}&t=${Date.now()}`;
-      const headers = { "Accept": "application/vnd.github+json", "Cache-Control": "no-cache" };
+      const headers = { "Accept": "application/vnd.github+json" };
       if (ghConfig.token) headers["Authorization"] = `Bearer ${ghConfig.token}`;
 
       try {
@@ -972,8 +972,7 @@
       const headers = {
         "Accept": "application/vnd.github+json",
         "Authorization": `Bearer ${ghConfig.token}`,
-        "Content-Type": "application/json",
-        "Cache-Control": "no-cache"
+        "Content-Type": "application/json"
       };
       const branch = ghConfig.branch || "main";
       const payload = utf8ToBase64(JSON.stringify(platformData, null, 2));
