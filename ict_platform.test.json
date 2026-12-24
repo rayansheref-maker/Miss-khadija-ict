@@ -122,6 +122,19 @@
       "description": "How JSON stores structured data for modern web applications.",
       "createdAt": "2026-12-08",
       "visibility": "students"
+    },
+    {
+      "id": "TEST-LESSON",
+      "stageId": "grade-4",
+      "unit": "test",
+      "title": "TEST - delete me",
+      "duration": "1:00",
+      "videoType": "url",
+      "videoUrl": "https://example.com/t.mp4",
+      "visibility": "hidden",
+      "allowedUsernames": [],
+      "description": "temp",
+      "createdAt": "2026-12-24"
     }
   ]
 }
