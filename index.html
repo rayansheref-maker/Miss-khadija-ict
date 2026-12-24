@@ -752,6 +752,8 @@
     let editingAccessLessonId = null;
     let pendingUploadFile = null;
     let pendingConfirmAction = null;
+    let ghFileSha = null;
+    let pushQueue = Promise.resolve();
     const sessionVideoUrls = new Map();
 
     function loadData() {
@@ -918,14 +920,18 @@
     async function pullFromGitHub(silent = false) {
       if (!ghConfig.owner || !ghConfig.repo || !ghConfig.path) {
         if (!silent) showToast("Enter GitHub Owner, Repo, and File Path first", "error");
-        return;
+        return false;
       }
-      const url = `https://api.github.com/repos/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}/contents/${ghConfig.path}?ref=${encodeURIComponent(ghConfig.branch || "main")}`;
-      const headers = { "Accept": "application/vnd.github+json" };
+      const url = `https://api.github.com/repos/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}/contents/${encodeURIComponent(ghConfig.path)}?ref=${encodeURIComponent(ghConfig.branch || "main")}&t=${Date.now()}`;
+      const headers = { "Accept": "application/vnd.github+json", "Cache-Control": "no-cache" };
       if (ghConfig.token) headers["Authorization"] = `Bearer ${ghConfig.token}`;
 
       try {
-        const res = await fetch(url, { headers });
+        const res = await fetch(url, { headers, cache: "no-store" });
+        if (res.status === 404) {
+          if (!silent) showToast("No " + ghConfig.path + " in the repo yet - the first save will create it");
+          return false;
+        }
         if (!res.ok) throw new Error(`GitHub HTTP ${res.status}`);
         const data = await res.json();
         const decoded = base64ToUtf8(data.content || "");
@@ -933,16 +939,24 @@
         if (!parsed || !Array.isArray(parsed.stages) || !Array.isArray(parsed.lessons)) {
           throw new Error("Remote JSON is missing stages or lessons");
         }
-        platformData = parsed;
+        ghFileSha = data.sha || null;
+        platformData = normalizeData(parsed);
         saveData(false);
         renderAll();
-        if (!silent) showToast("Pulled latest JSON from GitHub!");
+        if (!silent) showToast("Pulled the latest JSON from GitHub");
+        return true;
       } catch (err) {
         if (!silent) showToast("GitHub Pull failed: " + err.message, "error");
+        return false;
       }
     }
 
-    async function pushToGitHub(silent = false) {
+    function pushToGitHub(silent = false) {
+      pushQueue = pushQueue.then(() => doPushToGitHub(silent), () => doPushToGitHub(silent));
+      return pushQueue;
+    }
+
+    async function doPushToGitHub(silent = false) {
       if (!ghConfig.owner || !ghConfig.repo || !ghConfig.path) {
         if (!silent) showToast("Connect your GitHub repo first (JSON & GitHub tab)", "error");
         setSyncState("error");
@@ -954,22 +968,31 @@
         return false;
       }
 
-      const apiUrl = `https://api.github.com/repos/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}/contents/${ghConfig.path}`;
+      const apiUrl = `https://api.github.com/repos/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}/contents/${encodeURIComponent(ghConfig.path)}`;
       const headers = {
         "Accept": "application/vnd.github+json",
         "Authorization": `Bearer ${ghConfig.token}`,
-        "Content-Type": "application/json"
+        "Content-Type": "application/json",
+        "Cache-Control": "no-cache"
       };
+      const branch = ghConfig.branch || "main";
       const payload = utf8ToBase64(JSON.stringify(platformData, null, 2));
       setSyncState("saving");
 
-      for (let attempt = 0; attempt < 2; attempt++) {
+      let lastError = "unknown error";
+      const ATTEMPTS = 3;
+
+      for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
+        if (attempt > 0) {
+          await new Promise(r => setTimeout(r, 500 * attempt));
+        }
         try {
-          let sha = undefined;
-          const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(ghConfig.branch || "main")}`, { headers });
+          // Always read the newest sha right before writing, never reuse a stored one.
+          let sha = null;
+          const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}&t=${Date.now()}`, { headers, cache: "no-store" });
           if (getRes.ok) {
             const existing = await getRes.json();
-            sha = existing.sha;
+            sha = existing.sha || null;
           } else if (getRes.status !== 404) {
             throw new Error(`GitHub HTTP ${getRes.status}`);
           }
@@ -977,27 +1000,31 @@
           const body = {
             message: "Update ICT platform from Admin Mode",
             content: payload,
-            branch: ghConfig.branch || "main"
+            branch: branch
           };
           if (sha) body.sha = sha;
 
-          const putRes = await fetch(apiUrl, { method: "PUT", headers, body: JSON.stringify(body) });
+          const putRes = await fetch(apiUrl, { method: "PUT", headers, body: JSON.stringify(body), cache: "no-store" });
           if (putRes.ok) {
+            const saved = await putRes.json().catch(() => null);
+            if (saved && saved.content && saved.content.sha) ghFileSha = saved.content.sha;
             setSyncState("saved");
             if (!silent) showToast("Saved to GitHub. The live site updates in about a minute.");
             return true;
           }
+
           const errJson = await putRes.json().catch(() => ({}));
-          if ((putRes.status === 409 || putRes.status === 422) && attempt === 0) continue;
-          throw new Error(errJson.message || `GitHub HTTP ${putRes.status}`);
+          lastError = errJson.message || `GitHub HTTP ${putRes.status}`;
+          const retryable = putRes.status === 409 || putRes.status === 422 || putRes.status === 404 ||
+            /does not match|sha|conflict|already exists/i.test(String(lastError));
+          if (!retryable) break;
         } catch (err) {
-          if (attempt === 1) {
-            setSyncState("error");
-            showToast("GitHub save failed: " + err.message, "error");
-            return false;
-          }
+          lastError = err.message || String(err);
         }
       }
+
+      setSyncState("error");
+      showToast("GitHub save failed: " + lastError, "error");
       return false;
     }
 
