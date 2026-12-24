@@ -1,9 +1,12 @@
 {
+  "admin": {
+    "passcode": "admin2026"
+  },
   "teacher": {
     "name": "Ms. Khadija",
     "subject": "Information & Communication Technology (ICT)",
     "contact": "Ms. Khadija — ICT Department",
-    "whatsapp": "01064435030",
+    "whatsapp": "201000000000",
     "bio": "Structured ICT video lessons for all grades. Sign in with your username to watch your unlocked lessons."
   },
   "stages": [
@@ -106,5 +109,21 @@
       "subscribed": true
     }
   ],
-  "lessons": []
+  "lessons": [
+    {
+      "id": "ICT-701",
+      "stageId": "prep-1",
+      "unit": "Theme 1: Cloud & Data",
+      "title": "Lesson 1: Structuring Data with JSON",
+      "duration": "15:30",
+      "videoType": "sample",
+      "videoUrl": "",
+      "allowedUsernames": [
+        "ahmed_g4",
+        "mariam_g6"
+      ],
+      "description": "How JSON stores structured data for modern web applications.",
+      "createdAt": "2026-12-08"
+    }
+  ]
 }
