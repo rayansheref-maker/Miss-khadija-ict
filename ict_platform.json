@@ -80,26 +80,7 @@
       "color": "blue"
     }
   ],
-  "students": [
-    {
-      "username": "sara_g5",
-      "name": "Sara Khaled",
-      "stageId": "grade-5",
-      "subscribed": true
-    },
-    {
-      "username": "omar_g5",
-      "name": "Omar Hassan",
-      "stageId": "grade-5",
-      "subscribed": false
-    },
-    {
-      "username": "mariam_g6",
-      "name": "Mariam Tarek",
-      "stageId": "grade-6",
-      "subscribed": true
-    }
-  ],
+  "students": [],
   "lessons": [
     {
       "id": "ICT-743797",
