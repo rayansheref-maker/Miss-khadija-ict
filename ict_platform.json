@@ -106,5 +106,23 @@
       "subscribed": true
     }
   ],
-  "lessons": []
+  "lessons": [
+    {
+      "id": "ICT-743797",
+      "stageId": "prep-3",
+      "unit": "Website",
+      "title": "Website",
+      "duration": "1:45",
+      "videoType": "local-file",
+      "videoUrl": "1000088253.mp4",
+      "visibility": "public",
+      "allowedUsernames": [
+        "ahmed_g4",
+        "sara_g5",
+        "mariam_g6"
+      ],
+      "description": ".",
+      "createdAt": "2026-12-24"
+    }
+  ]
 }
