@@ -81,5 +81,19 @@
     }
   ],
   "students": [],
-  "lessons": []
+  "lessons": [
+    {
+      "id": "ICT-577978",
+      "stageId": "prep-3",
+      "unit": "Website",
+      "title": "Website",
+      "duration": "1:45",
+      "videoType": "url",
+      "videoUrl": "https://rayansheref-maker.github.io/Miss-khadija-ict/videos/1000088253-my1lyxz1.mp4",
+      "visibility": "public",
+      "allowedUsernames": [],
+      "description": ".",
+      "createdAt": "2026-12-24"
+    }
+  ]
 }
